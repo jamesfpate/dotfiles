@@ -20,3 +20,22 @@ task = "latest"
 uv = "latest"
 "pipx:neovim-remote" = "latest"
 tree-sitter = "latest"
+direnv = "latest"
+pnpm = "latest"
+air = "latest"
+
+# Language servers for nvim (nvim/lsp/*.lua; enabled with vim.lsp.enable, no Mason, so they must be on PATH)
+"npm:basedpyright" = "latest"
+lua-language-server = "latest"
+"go:golang.org/x/tools/gopls" = "latest"
+"go:github.com/a-h/templ/cmd/templ" = "latest"
+"npm:typescript" = "latest" # TypeScript 7: also the TS/JS language server (tsc --lsp --stdio)
+"npm:vscode-langservers-extracted" = "latest" # vscode-css-language-server, vscode-eslint-language-server
+"npm:@tailwindcss/language-server" = "latest"
+# svelte@4.2.20 (a dependency) has no npm provenance while svelte 5 does, so mise's trust policy blocks it. Reviewed
+# 2026-11-30: published by svelte-admin a minute after the svelte@4.2.20 release tag (49d1f1d, "Version Packages
+# (#15965)") in sveltejs/svelte. Exempt only that version; a new one gets checked again.
+"npm:svelte-language-server" = { version = "latest", trust_policy_excludes = ["svelte@4.2.20"] }
+"npm:yaml-language-server" = "latest"
+"npm:bash-language-server" = "latest"
+"npm:dockerfile-language-server-nodejs" = "latest" # docker-langserver

@@ -1,0 +1,8 @@
+#!/bin/bash
+# Install the tools in ~/.config/mise/config.toml. Runs after chezmoi has written that file, and again whenever it
+# changes: chezmoi reruns a run_onchange_ script when its rendered text changes, which this hash makes happen.
+# mise config: {{ include "dot_config/mise/config.toml" | sha256sum }}
+# Named 01- so it runs before the other after-scripts that need these tools (gh for rexume on Linux).
+set -euo pipefail
+export PATH="$HOME/.local/bin:$PATH"
+mise install --yes

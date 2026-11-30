@@ -1,0 +1,15 @@
+{{- if eq .ostype "mac" -}}
+#!/bin/bash
+# Mac apps that mise can't install (casks). Add a line below; chezmoi reruns this whenever its text changes.
+# It only installs: deleting a line leaves the app installed (`brew uninstall --cask NAME` to remove it).
+# Command-line tools belong in ~/.config/mise/config.toml; rexume has its own script (pinned version).
+set -euo pipefail
+command -v brew >/dev/null || { echo "brew not found: run setup/mac.sh first" >&2; exit 1; }
+brew bundle install --file=- <<'BREWFILE'
+cask "keepingyouawake"
+{{- if not (get . "work") }}
+# 1Password CLI: .shellrc loads GITHUB_TOKEN with it (op inject, .1password-personal). Not on the work Mac.
+cask "1password-cli"
+{{- end }}
+BREWFILE
+{{- end }}

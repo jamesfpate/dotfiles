@@ -1,5 +1,6 @@
 #!/bin/bash
-# Install mise if not present
-if ! command -v mise &>/dev/null; then
+# Install mise into ~/.local/bin with its own installer (also on a Mac that has Homebrew): .shellrc activates that
+# copy, and `mise self-update` only works on it.
+if [ ! -x "$HOME/.local/bin/mise" ]; then
   curl https://mise.run | sh
 fi

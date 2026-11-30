@@ -11,28 +11,35 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DOTFILES_DIR="$(dirname "$SCRIPT_DIR")"
 echo "Dotfiles: $DOTFILES_DIR"
 
+# ── Homebrew ─────────────────────────────────────────────────────────────────
+# Before chezmoi: its rexume script installs through brew. Brew only holds what mise can't (casks, rexume's tap);
+# command-line tools come from mise.
+
+echo ""
+echo "→ Installing Homebrew..."
+if ! command -v brew &>/dev/null; then
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
+
 # ── Mise ─────────────────────────────────────────────────────────────────────
+# Its own installer, into ~/.local/bin, even with Homebrew present: .shellrc activates that copy and
+# `mise self-update` only works on it.
 
 echo ""
 echo "→ Installing mise..."
-if ! command -v mise &>/dev/null; then
+if [ ! -x "$HOME/.local/bin/mise" ]; then
   curl https://mise.run | sh
 fi
 
 export PATH="$HOME/.local/bin:$PATH"
-eval "$(mise activate bash)"
+eval "$("$HOME/.local/bin/mise" activate bash)"
 
 # ── Chezmoi + dotfiles ───────────────────────────────────────────────────────
-
-echo ""
-echo "→ Installing chezmoi..."
-if ! command -v chezmoi &>/dev/null; then
-  mise use -g chezmoi@latest
-  eval "$(mise activate bash)"
-fi
+# chezmoi through `mise exec` for this first run (mise's config, which lists chezmoi, is one of the files it writes).
 
 echo "→ Applying dotfiles from $DOTFILES_DIR..."
-chezmoi init --apply --source "$DOTFILES_DIR"
+mise exec chezmoi@latest -- chezmoi init --apply --source "$DOTFILES_DIR"
 
 # Install mise tools
 echo ""
@@ -45,23 +52,6 @@ echo ""
 echo "→ Installing Claude Code..."
 if ! command -v claude &>/dev/null; then
   curl -fsSL https://claude.ai/install.sh | bash
-fi
-
-# ── Homebrew ─────────────────────────────────────────────────────────────────
-
-echo ""
-echo "→ Installing Homebrew..."
-if ! command -v brew &>/dev/null; then
-  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-  eval "$(/opt/homebrew/bin/brew shellenv)"
-fi
-
-# ── 1Password CLI ────────────────────────────────────────────────────────────
-
-echo ""
-echo "→ Installing 1Password CLI..."
-if ! command -v op &>/dev/null; then
-  brew install --cask 1password-cli
 fi
 
 # ── Shell Color Scripts ──────────────────────────────────────────────────────

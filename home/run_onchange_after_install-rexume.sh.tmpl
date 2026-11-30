@@ -6,11 +6,13 @@
 set -eu
 version=0.1.32
 command -v rex >/dev/null 2>&1 || exit 0
-export PATH="$HOME/.local/bin:$PATH"
+# mise's shims: gh on Linux comes from mise (run_onchange_after_01-install-tools runs first).
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
 
 have=$(rexume --version 2>/dev/null | awk '{print $2}' || true)
 if [ "$have" != "$version" ]; then
 {{- if eq .ostype "mac" }}
+  brew unpin rexume 2>/dev/null || true
   brew install entwining/tap/rexume || brew upgrade rexume
 {{- else }}
   # The static build, checked against this repo's release workflow before it goes on PATH.
@@ -23,6 +25,11 @@ if [ "$have" != "$version" ]; then
   install -D -m 755 "$tmp"/rexume-*/bin/rexume "$HOME/.local/bin/rexume"
 {{- end }}
 fi
+{{- if eq .ostype "mac" }}
+# Pinned so the weekly `brew upgrade` in .shellrc leaves it at this version; the hooks below are only refreshed when
+# this script reruns.
+brew pin rexume 2>/dev/null || true
+{{- end }}
 
 # Hooks (Claude Code settings.json, its plugin, skill) and the background job; safe to rerun.
 rexume install >/dev/null

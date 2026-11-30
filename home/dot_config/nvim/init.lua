@@ -249,11 +249,17 @@ require("lazy").setup({
         require("snacks").setup({
           lazygit = {
             configure = true,
-            args = { "--use-config-file=/dev/null" },
+            -- No `args = { "--use-config-file=/dev/null" }`: it stops lazygit loading the config snacks generates
+            -- from the table below (signOff, theme, editPreset).
             config = {
               os = { editPreset = "nvim-remote" },
               gui = {
                 nerdFontsVersion = "3",
+              },
+              git = {
+                commit = {
+                  signOff = true,
+                },
               },
             },
           },

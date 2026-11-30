@@ -29,7 +29,12 @@ export PATH=~/.npm-global/bin:$PATH
 #go
 export PATH="$HOME/go/bin:$PATH"
 
-#mise - activate last so its paths take priority
+#user installs: mise and claude (~/.local/bin), opencode's own installer (~/.opencode/bin)
+export PATH="$HOME/.local/bin:$PATH"
+[ -d "$HOME/.opencode/bin" ] && export PATH="$HOME/.opencode/bin:$PATH"
+
+#mise - activate last so its paths take priority. Installed with https://mise.run into ~/.local/bin on every
+#machine (not brew), so `mise self-update` below works and brew never touches it.
 if [ -x ~/.local/bin/mise ]; then
   if [ -n "$ZSH_VERSION" ]; then
     eval "$(~/.local/bin/mise activate zsh)"
@@ -40,16 +45,31 @@ if [ -x ~/.local/bin/mise ]; then
   fi
 fi
 
-#auto-upgrade (once per week)
+#direnv (installed by mise): loads each repo's .envrc
+if command -v direnv &>/dev/null; then
+  if [ -n "$ZSH_VERSION" ]; then
+    eval "$(direnv hook zsh)"
+  elif [ -n "$BASH_VERSION" ]; then
+    eval "$(direnv hook bash)"
+  fi
+fi
+
+#auto-upgrade: once a week, in the background, logged to ~/.local/state/mise/upgrade.log. The marker is set at the
+#start so other shells don't start a second run, and removed if any step fails so the next shell retries.
+#Pinned brew formulae (rexume, upgraded by bumping its chezmoi script) are left alone.
 UPGRADE_MARKER="$HOME/.local/state/mise/last-upgrade"
-if [[ ! -f "$UPGRADE_MARKER" ]] || (( $(date +%s) - $(date -r "$UPGRADE_MARKER" +%s 2>/dev/null || echo 0) > 604800 )); then
-  (
-    mise self-update --yes &>/dev/null
-    mise upgrade --yes &>/dev/null
-    command -v brew &>/dev/null && brew update &>/dev/null && brew upgrade &>/dev/null
-  ) &
+if [ -x ~/.local/bin/mise ] && { [[ ! -f "$UPGRADE_MARKER" ]] || (( $(date +%s) - $(date -r "$UPGRADE_MARKER" +%s 2>/dev/null || echo 0) > 604800 )); }; then
   mkdir -p "$(dirname "$UPGRADE_MARKER")"
   touch "$UPGRADE_MARKER"
+  # Double fork: the job isn't a child of this shell, so neither bash nor zsh prints job notices.
+  ( (
+    {
+      ~/.local/bin/mise self-update --yes &&
+        ~/.local/bin/mise upgrade --yes &&
+        ~/.local/bin/mise prune --yes &&
+        { ! command -v brew &>/dev/null || { brew update && brew upgrade; }; }
+    } >"$(dirname "$UPGRADE_MARKER")/upgrade.log" 2>&1 || rm -f "$UPGRADE_MARKER"
+  ) & )
 fi
 
 #zsh-only: compinit, antidote, fzf-tab

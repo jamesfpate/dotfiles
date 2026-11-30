@@ -1,0 +1,8 @@
+{{- if get . "work" -}}
+#!/bin/sh
+# ~/.ibm/.env holds IBM Cloud credentials (loaded by each IBM repo's .envrc). chezmoi never stores it; this only keeps
+# it private to this user on every apply, as the repos' setup asks (700 on the folder, 600 on the file).
+[ -d "$HOME/.ibm" ] && chmod 700 "$HOME/.ibm"
+[ -f "$HOME/.ibm/.env" ] && chmod 600 "$HOME/.ibm/.env"
+exit 0
+{{- end }}

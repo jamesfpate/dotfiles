@@ -13,17 +13,15 @@ Personal dotfiles managed with [Chezmoi](https://chezmoi.io) and [Mise](https://
 ### Mac
 
 ```bash
-# Install mise
-curl https://mise.run | sh
-
-# Install chezmoi
-~/.local/bin/mise use -g chezmoi@latest
-
-# Apply dotfiles
-eval "$(~/.local/bin/mise activate bash)"
-chezmoi init --source .   # asks once: work (IBM) machine? and, if so, your IBM git email
-chezmoi apply
+./setup/mac.sh   # Homebrew, mise (into ~/.local/bin), then chezmoi init --apply
 ```
+
+`chezmoi init` asks once: work (IBM) machine? and, if so, your IBM git email.
+
+mise is always installed with its own installer into `~/.local/bin`, never through brew: `.shellrc` activates that
+copy and `mise self-update` only works on it. Brew holds only what mise can't install: Mac apps (casks) listed in
+`home/run_onchange_after_brew-bundle.sh.tmpl`, installed by `brew bundle` whenever that list changes, plus rexume
+from its own script.
 
 **Work (IBM) Mac:** answer yes to "Work (IBM) machine". IBM GitHub signs in through the gh CLI, IBM commits use
 the IBM email, and Claude gets the work instructions. Personal repos (`~/github-personal/`, `~/github/`) still go
@@ -33,7 +31,11 @@ loading. After `chezmoi apply`:
 ```bash
 gh auth login --web                              # github.com, in the browser
 gh auth login --web --hostname github.ibm.com    # IBM GitHub
+gh auth login --web --hostname ibm.ghe.com       # IBM GitHub Enterprise Cloud
 ```
+
+The work Mac also gets IBM's Vault Radar git hooks (no-ops where `/opt/vault-radar` is missing), and chezmoi keeps
+`~/.ibm` (IBM Cloud credentials for direnv; never stored here) at 700/600 on every apply.
 
 Claude Code's global instructions (`~/.claude/CLAUDE.md`) come from `home/.chezmoitemplates/`: `claude-work.md` on
 the work Mac, `claude-personal.md` everywhere else. Edit those files (not `dot_claude/CLAUDE.md.tmpl`, which only
@@ -42,28 +44,23 @@ picks one); this repo is public, so the work file stays generic.
 The answers live in `~/.config/chezmoi/chezmoi.toml` on that machine, not in this (public) repo. Personal machines
 keep the 1Password-backed token (`GITHUB_TOKEN`, `.1password-personal`).
 
-## What's Included
+## Where Things Are
 
-### Tools (via Mise)
+The files are the documentation; this list only says where to look.
 
-- **Languages:** node, python, go
-- **Editor:** neovim
-- **Terminal:** zellij, oh-my-posh, lsd, fzf, zoxide
-- **Dev tools:** lazygit, ripgrep, jq, go-task
+| What | Defined in |
+| --- | --- |
+| Every command-line tool, language and nvim language server | `home/dot_config/mise/config.toml` |
+| Mac apps (brew casks) | `home/run_onchange_after_brew-bundle.sh.tmpl` |
+| Shell: PATH, mise, direnv, weekly upgrade, aliases | `home/dot_shellrc.tmpl` |
+| Zsh plugins (Antidote) | `home/dot_zsh_plugins.txt` |
+| App configs (nvim, git, rex, zellij, ghostty, omp, lsd, opencode) | `home/dot_config/<app>/` |
+| nvim language servers | `home/dot_config/nvim/lsp/`, enabled in `nvim/init.lua` |
+| Work vs personal differences | `{{ if get . "work" }}` blocks in the `.tmpl` files, `home/.chezmoiignore` |
+| Setup scripts chezmoi runs | `home/run_*.sh.tmpl` |
 
-### Configs
-
-- `nvim` - Neovim config with LSP (Mason-managed)
-- `zellij` - Terminal multiplexer
-- `git` - Git config (personal + work profiles)
-- `lsd` - ls replacement with colors
-- `omp` - Oh My Posh prompt theme
-- `ghostty` - Terminal emulator
-
-### Shell
-
-- Zsh with Antidote plugin manager
-- Plugins: zsh-autosuggestions, zsh-syntax-highlighting, fzf-tab
+chezmoi runs `mise install` after writing the mise config and again whenever it changes. `.shellrc` upgrades
+everything once a week in the background, logged to `~/.local/state/mise/upgrade.log`.
 
 ## 1Password Integration
 
@@ -105,13 +102,14 @@ Secrets load automatically when you `cd` into the project.
 
 ```
 dotfiles/
-├── .chezmoi.toml.tmpl    # OS detection (mac/linux)
-├── .mise.toml            # Global tool versions
+├── .chezmoiroot          # "home": the chezmoi source is home/, not the repo root
 ├── home/                 # Chezmoi source (maps to ~/)
-│   ├── dot_shellrc       # → ~/.shellrc
-│   ├── dot_config/       # → ~/.config/
-│   └── run_once_*.sh     # Setup scripts
+│   ├── .chezmoi.toml.tmpl  # OS detection (mac/linux), work-machine prompt
+│   ├── dot_shellrc.tmpl  # → ~/.shellrc
+│   ├── dot_config/       # → ~/.config/ (mise/config.toml: every tool)
+│   └── run_*.sh.tmpl     # Setup scripts
 └── setup/
+    ├── mac.sh            # Mac bootstrap
     └── linux-vm.sh       # Linux bootstrap
 ```
 

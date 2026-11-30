@@ -9,7 +9,11 @@ Host *
   IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
 {{ end }}
 Host code.home
+  User james
   ForwardAgent yes
+  # Rex: forward code.home's Rex server socket here, so the local Rex app can reach it.
+  StreamLocalBindUnlink yes
+  LocalForward /tmp/rex-code.home.sock /run/user/1000/rex/server.sock
 
 # The Unraid server (homelab repo).
 Host homelab.home

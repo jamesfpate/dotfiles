@@ -28,24 +28,19 @@ sudo apt install -y \
 
 echo ""
 echo "→ Installing mise..."
-if ! command -v mise &>/dev/null; then
+if [ ! -x "$HOME/.local/bin/mise" ]; then
   curl https://mise.run | sh
 fi
 
 export PATH="$HOME/.local/bin:$PATH"
-eval "$(mise activate bash)"
+eval "$("$HOME/.local/bin/mise" activate bash)"
 
 # ── Chezmoi + dotfiles ───────────────────────────────────────────────────────
 
+# chezmoi through `mise exec` for this first run (mise's config, which lists chezmoi, is one of the files it writes).
 echo ""
-echo "→ Installing chezmoi..."
-if ! command -v chezmoi &>/dev/null; then
-  mise use -g chezmoi@latest
-  eval "$(mise activate bash)"
-fi
-
 echo "→ Applying dotfiles from $DOTFILES_DIR..."
-chezmoi init --apply --source "$DOTFILES_DIR"
+mise exec chezmoi@latest -- chezmoi init --apply --source "$DOTFILES_DIR"
 
 # Install mise tools
 echo ""

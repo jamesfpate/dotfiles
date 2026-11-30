@@ -1,3 +1,5 @@
 jeffreytse/zsh-vi-mode
 zsh-users/zsh-autosuggestions
 Aloxaf/fzf-tab
+# Must stay last: it wraps the key bindings of the plugins above.
+zsh-users/zsh-syntax-highlighting

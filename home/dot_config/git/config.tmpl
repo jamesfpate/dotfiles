@@ -10,6 +10,16 @@
 [init]
   defaultBranch = main
 
+[fetch]
+  prune = true
+  pruneTags = true
+
+[pull]
+  rebase = true
+
+[push]
+  followTags = false
+
 [includeIf "gitdir:~/github/"]
   path = config.personal
 
@@ -21,14 +31,33 @@
 
 {{- if get . "work" }}
 # The work Mac signs in with the gh CLI (gh auth login --web) for IBM GitHub, and for github.com over HTTPS outside
-# personal folders (personal repos go over SSH with 1Password, see config.personal).
+# personal folders (personal repos go over SSH with 1Password, see config.personal). gh is called through mise's shim
+# by full path, so apps started from the Dock (no mise on their PATH) can still push.
 [credential "https://github.com"]
   helper =
-  helper = !gh auth git-credential
+  helper = !\"$HOME/.local/share/mise/shims/gh\" auth git-credential
 
 [credential "https://github.ibm.com"]
   helper =
-  helper = !gh auth git-credential
+  helper = !\"$HOME/.local/share/mise/shims/gh\" auth git-credential
+
+[credential "https://ibm.ghe.com"]
+  helper =
+  helper = !\"$HOME/.local/share/mise/shims/gh\" auth git-credential
+
+[credential "https://gist.ibm.ghe.com"]
+  helper =
+  helper = !\"$HOME/.local/share/mise/shims/gh\" auth git-credential
+
+# IBM CISO Vault Radar secret scanning; each hook is a no-op where /opt/vault-radar is not installed. Kept here
+# because chezmoi owns this file, so anything its installer wrote here would be lost on the next apply.
+[hook "ciso-vr"]
+  event = pre-commit
+  command = [ ! -d /opt/vault-radar ] && exit 0 || exec sh /opt/vault-radar/hooks.d/confighook/pre-commit
+
+[hook "ciso-vr-prepush"]
+  event = pre-push
+  command = [ ! -d /opt/vault-radar ] && exit 0 || exec sh /opt/vault-radar/hooks.d/confighook/pre-push
 {{- else }}
 # A personal access token from 1Password ($GITHUB_TOKEN, see .1password-personal).
 [credential "https://github.com"]
