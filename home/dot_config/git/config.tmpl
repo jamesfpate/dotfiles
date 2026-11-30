@@ -1,0 +1,37 @@
+[user]
+  name = James Pate
+{{- if get . "work" }}
+  # The work Mac: IBM by default; personal folders switch to the personal address (config.personal).
+  email = {{ .ibmEmail }}
+{{- else }}
+  email = james@jamespate.net
+{{- end }}
+
+[init]
+  defaultBranch = main
+
+[includeIf "gitdir:~/github/"]
+  path = config.personal
+
+[includeIf "gitdir:~/github-personal/"]
+  path = config.personal
+
+[includeIf "gitdir:~/github-ibm/"]
+  path = config.ibm
+
+{{- if get . "work" }}
+# The work Mac signs in with the gh CLI (gh auth login --web) for IBM GitHub, and for github.com over HTTPS outside
+# personal folders (personal repos go over SSH with 1Password, see config.personal).
+[credential "https://github.com"]
+  helper =
+  helper = !gh auth git-credential
+
+[credential "https://github.ibm.com"]
+  helper =
+  helper = !gh auth git-credential
+{{- else }}
+# A personal access token from 1Password ($GITHUB_TOKEN, see .1password-personal).
+[credential "https://github.com"]
+  helper = !~/.config/git/git-credential-github-token
+{{- end }}
+

@@ -1,3 +1,9 @@
+{{- if get . "work" }}
+[user]
+    email = james@jamespate.net
+
+{{ end -}}
+{{- /* Personal repos on a Mac (the work Mac too) go over SSH, with the key in the personal 1Password agent. */}}
 {{- if eq .ostype "mac" }}
 [url "git@github.com:"]
     insteadOf = https://github.com/

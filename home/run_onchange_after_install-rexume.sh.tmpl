@@ -1,0 +1,29 @@
+#!/bin/sh
+# Rexume (https://github.com/Entwining/rexume): after the Rex server restarts, it reopens Claude Code (and Codex,
+# OpenCode...) conversations in the panes Rex restores, with their last model and effort. It runs where the Rex
+# server runs, so only where `rex` is installed. Bump the version here to upgrade (chezmoi reruns this on change).
+# rexume {{ "0.1.32" }}
+set -eu
+version=0.1.32
+command -v rex >/dev/null 2>&1 || exit 0
+export PATH="$HOME/.local/bin:$PATH"
+
+have=$(rexume --version 2>/dev/null | awk '{print $2}' || true)
+if [ "$have" != "$version" ]; then
+{{- if eq .ostype "mac" }}
+  brew install entwining/tap/rexume || brew upgrade rexume
+{{- else }}
+  # The static build, checked against this repo's release workflow before it goes on PATH.
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' EXIT
+  file="rexume-$version-$(uname -m)-unknown-linux-musl.tar.gz"
+  gh release download "v$version" --repo Entwining/rexume --pattern "$file" --dir "$tmp"
+  gh attestation verify "$tmp/$file" --repo Entwining/rexume --signer-workflow Entwining/rexume/.github/workflows/publish.yml
+  tar -xzf "$tmp/$file" -C "$tmp"
+  install -D -m 755 "$tmp"/rexume-*/bin/rexume "$HOME/.local/bin/rexume"
+{{- end }}
+fi
+
+# Hooks (Claude Code settings.json, its plugin, skill) and the background job; safe to rerun.
+rexume install >/dev/null
+echo "rexume $version installed (check: rexume status)"

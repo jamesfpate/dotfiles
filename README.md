@@ -21,9 +21,26 @@ curl https://mise.run | sh
 
 # Apply dotfiles
 eval "$(~/.local/bin/mise activate bash)"
-chezmoi init --source .
+chezmoi init --source .   # asks once: work (IBM) machine? and, if so, your IBM git email
 chezmoi apply
 ```
+
+**Work (IBM) Mac:** answer yes to "Work (IBM) machine". IBM GitHub signs in through the gh CLI, IBM commits use
+the IBM email, and Claude gets the work instructions. Personal repos (`~/github-personal/`, `~/github/`) still go
+over SSH with the personal 1Password agent (github.com only), as on the personal Mac; no GitHub token or vault
+loading. After `chezmoi apply`:
+
+```bash
+gh auth login --web                              # github.com, in the browser
+gh auth login --web --hostname github.ibm.com    # IBM GitHub
+```
+
+Claude Code's global instructions (`~/.claude/CLAUDE.md`) come from `home/.chezmoitemplates/`: `claude-work.md` on
+the work Mac, `claude-personal.md` everywhere else. Edit those files (not `dot_claude/CLAUDE.md.tmpl`, which only
+picks one); this repo is public, so the work file stays generic.
+
+The answers live in `~/.config/chezmoi/chezmoi.toml` on that machine, not in this (public) repo. Personal machines
+keep the 1Password-backed token (`GITHUB_TOKEN`, `.1password-personal`).
 
 ## What's Included
 

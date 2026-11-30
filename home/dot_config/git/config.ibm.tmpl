@@ -1,0 +1,9 @@
+{{- if get . "work" }}
+# Work Mac: HTTPS through gh (see config); the IBM address is already the default there.
+{{- else }}
+[url "git@github.ibm.com:"]
+    insteadOf = https://github.ibm.com/
+{{- end }}
+
+[include]
+    path = config.ibm-signing

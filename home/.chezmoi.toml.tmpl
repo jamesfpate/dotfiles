@@ -2,8 +2,17 @@
 {{- if eq .chezmoi.os "darwin" -}}
 {{-   $ostype = "mac" -}}
 {{- end -}}
+{{- /* Asked once by `chezmoi init`, kept in this machine's chezmoi.toml (not the repo). The work (IBM) Mac signs
+       into GitHub with the gh CLI and skips everything personal: 1Password, the GitHub token, Claude instructions. */ -}}
+{{- $work := promptBoolOnce . "work" "Work (IBM) machine" false -}}
+{{- $ibmEmail := "" -}}
+{{- if $work -}}
+{{-   $ibmEmail = promptStringOnce . "ibmEmail" "IBM git email" -}}
+{{- end -}}
 
 sourceDir = "{{ .chezmoi.sourceDir }}"
 
 [data]
   ostype = "{{ $ostype }}"
+  work = {{ $work }}
+  ibmEmail = {{ $ibmEmail | quote }}

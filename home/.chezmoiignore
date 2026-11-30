@@ -2,3 +2,9 @@
 {{- if ne .ostype "linux" }}
 .config/gnome-terminal.conf
 {{- end }}
+
+{{- /* The work Mac: nothing personal (secrets from the personal 1Password, the GitHub token). */}}
+{{- if get . "work" }}
+.1password-personal
+.config/git/git-credential-github-token
+{{- end }}

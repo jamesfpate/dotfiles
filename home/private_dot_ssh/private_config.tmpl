@@ -1,0 +1,19 @@
+{{- /* The personal 1Password SSH agent: for everything on the personal Mac; on the work Mac only for github.com
+       (personal repos) and the homelab, so IBM's SSH keys and hosts are left alone. */ -}}
+{{- if eq .ostype "mac" }}
+{{-   if get . "work" }}
+Host github.com code.home homelab.home
+{{-   else }}
+Host *
+{{-   end }}
+  IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+{{ end }}
+Host code.home
+  ForwardAgent yes
+
+# The Unraid server (homelab repo).
+Host homelab.home
+  User root
+{{- if ne .ostype "mac" }}
+  IdentityFile ~/.ssh/id_ed25519
+{{- end }}
