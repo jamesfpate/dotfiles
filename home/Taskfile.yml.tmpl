@@ -1,0 +1,22 @@
+# Global tasks (~/Taskfile.yml). `task gh` runs from any folder: .shellrc sends it here with `task -g`, also inside a
+# repo that has its own Taskfile.
+version: '3'
+
+tasks:
+  gh:
+    desc: Sign the gh CLI in to GitHub (in the browser); hosts already signed in are skipped
+    interactive: true
+    cmds:
+      - |
+{{- if get . "work" }}
+        for host in github.com github.ibm.com ibm.ghe.com; do
+{{- else }}
+        # Personal machines push with the 1Password token ($GITHUB_TOKEN), which gh also uses.
+        for host in github.com; do
+{{- end }}
+          if gh auth status --hostname "$host" >/dev/null 2>&1; then
+            echo "$host: already signed in"
+          else
+            gh auth login --web --hostname "$host" --git-protocol https --skip-ssh-key
+          fi
+        done

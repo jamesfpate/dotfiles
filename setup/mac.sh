@@ -17,10 +17,11 @@ echo "Dotfiles: $DOTFILES_DIR"
 
 echo ""
 echo "→ Installing Homebrew..."
-if ! command -v brew &>/dev/null; then
+if [ ! -x /opt/homebrew/bin/brew ]; then
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-  eval "$(/opt/homebrew/bin/brew shellenv)"
 fi
+# Also when brew is installed but not yet on PATH (a rerun before .shellrc is in place): the chezmoi scripts need it.
+eval "$(/opt/homebrew/bin/brew shellenv)"
 
 # ── Mise ─────────────────────────────────────────────────────────────────────
 # Its own installer, into ~/.local/bin, even with Homebrew present: .shellrc activates that copy and

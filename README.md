@@ -29,10 +29,10 @@ over SSH with the personal 1Password agent (github.com only), as on the personal
 loading. After `chezmoi apply`:
 
 ```bash
-gh auth login --web                              # github.com, in the browser
-gh auth login --web --hostname github.ibm.com    # IBM GitHub
-gh auth login --web --hostname ibm.ghe.com       # IBM GitHub Enterprise Cloud
+task gh    # gh auth login in the browser: github.com, github.ibm.com, ibm.ghe.com (skips hosts already signed in)
 ```
+
+`task gh` comes from the global Taskfile (`home/Taskfile.yml.tmpl` → `~/Taskfile.yml`) and works from any folder.
 
 The work Mac also gets IBM's Vault Radar git hooks (no-ops where `/opt/vault-radar` is missing), and chezmoi keeps
 `~/.ibm` (IBM Cloud credentials for direnv; never stored here) at 700/600 on every apply.

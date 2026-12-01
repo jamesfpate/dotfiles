@@ -14,8 +14,10 @@ if command -v op &>/dev/null && [ -f "$HOME/.1password-personal" ]; then
   source <(op inject -i "$HOME/.1password-personal" 2>/dev/null)
 fi
 
-#brew
-if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
+#brew (Mac: /opt/homebrew; Linux: linuxbrew). Before mise, so mise's tools come first on PATH.
+if [ -x /opt/homebrew/bin/brew ]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
   eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 fi
 
@@ -154,6 +156,15 @@ alias ga="git add ."
 alias gc="git commit -m"
 alias gp="git push"
 alias gac="git add . && git commit -m"
+
+#task: the global tasks in ~/Taskfile.yml (gh) run from any folder, also inside a repo with its own Taskfile
+task() {
+  case "$1" in
+    gh) command task -g "$@" ;;
+    *) command task "$@" ;;
+  esac
+}
+alias tg='task -g'  # any global task, from any folder: tg gh, tg --list
 
 #chezmoi
 alias dsync='task -d "$(chezmoi source-path)/.." sync'
