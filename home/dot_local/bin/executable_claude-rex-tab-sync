@@ -1,0 +1,64 @@
+#!/bin/sh
+# Keeps a Claude Code session's name and its Rex tab's label the same, both ways. Claude Code runs it as a
+# SessionStart and UserPromptSubmit hook (installed by run_onchange_after_claude-rex-tab-sync.sh.tmpl).
+#
+# - /rename (or `claude -n`, or resuming a named session): the tab takes the name at the next prompt or resume.
+# - Renaming the tab in Rex: the session takes the name at the next prompt. Claude Code has no way to rename a
+#   running session from outside, only a hook's `sessionTitle` output, so it can't be sooner.
+#
+# The last name synced is kept per session in $XDG_STATE_HOME/claude-rex-tab-sync, which is how it tells which side
+# changed. If both changed since the last prompt, the tab wins. A tab's existing label is never pushed to an unnamed
+# session the first time it's seen, so Rex's default labels ("Window 1a2b3c4d") don't become session names.
+# Outside a Rex pane, or on any failure, it does nothing and never blocks the prompt.
+set -u
+
+[ -n "${REX_BLOCK:-}" ] || exit 0
+command -v rex >/dev/null 2>&1 && command -v jq >/dev/null 2>&1 || exit 0
+
+input=$(cat)
+field() { printf '%s' "$input" | jq -r "$1 // empty"; }
+event=$(field .hook_event_name)
+sid=$(field .session_id)
+title=$(field .session_title)
+source=$(field .source)
+[ -n "$sid" ] || exit 0
+# After /clear the session is new and Claude Code ignores sessionTitle; the next prompt syncs it.
+[ "$event" = SessionStart ] && [ "$source" = clear ] && exit 0
+
+window=$(rex block inspect "$REX_BLOCK" --json 2>/dev/null | jq -r '.block.window_id // empty')
+[ -n "$window" ] || exit 0
+tab=$(rex session inspect "$REX_BLOCK" --json 2>/dev/null |
+  jq -r --arg w "$window" '.windows[] | select(.window_id == $w) | .label // empty')
+
+dir=${XDG_STATE_HOME:-$HOME/.local/state}/claude-rex-tab-sync
+state=$dir/$sid
+last_window=$(sed -n 1p "$state" 2>/dev/null)
+last_name=$(sed -n 2p "$state" 2>/dev/null)
+
+save() {
+  mkdir -p "$dir" && printf '%s\n%s\n' "$window" "$1" >"$state.tmp" && mv "$state.tmp" "$state"
+}
+rename_tab() {
+  rex window rename "$window" "$1" >/dev/null 2>&1 && save "$1"
+}
+set_title() {
+  jq -n --arg e "$event" --arg t "$1" '{hookSpecificOutput: {hookEventName: $e, sessionTitle: $t}}'
+  save "$1"
+}
+
+if [ "$window" != "$last_window" ]; then
+  # First time in this tab (new session, resume, or the pane moved): a named session names the tab; otherwise the
+  # tab's current label is only the baseline for spotting a later rename.
+  if [ -n "$title" ]; then
+    [ "$title" = "$tab" ] && save "$title" || rename_tab "$title"
+  else
+    save "$tab"
+  fi
+elif [ -n "$tab" ] && [ "$tab" != "$last_name" ]; then
+  # The tab was renamed since the last sync.
+  [ "$tab" = "$title" ] && save "$tab" || set_title "$tab"
+elif [ -n "$title" ] && [ "$title" != "$tab" ]; then
+  # The session was renamed since the last sync.
+  rename_tab "$title"
+fi
+exit 0

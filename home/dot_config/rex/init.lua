@@ -15,6 +15,9 @@ rex.bind("alt+shift+h", "client.tab.previous")
 rex.bind("alt+shift+l", "client.tab.next")
 -- alt+r renames the current tab.
 rex.bind("alt+r", "client.tab.rename")
+-- alt+w goes to the next pane, in any session, whose agent is blocked on you or finished (next_waiting.lua).
+require("next_waiting")
+rex.bind("alt+w", "next_waiting")
 
 -- Leave Claude Code to Rexume (run_onchange_after_install-rexume.sh), which brings a conversation back with its
 -- last model and effort and continues a cut-off turn; Rex's own resume rule would reopen it with less. Rex servers

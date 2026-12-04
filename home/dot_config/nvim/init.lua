@@ -269,6 +269,11 @@ require("lazy").setup({
               {
                 pane = 2,
                 section = "terminal",
+                -- Only where setup/mac.sh or linux-vm.sh installed it: without it the dashboard shows a job error and
+                -- a "Press ENTER" prompt that swallows the first keys typed.
+                enabled = function()
+                  return vim.fn.executable("colorscript") == 1
+                end,
                 cmd = "colorscript -e square",
                 height = 5,
                 padding = 1,

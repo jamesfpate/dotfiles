@@ -29,7 +29,8 @@ over SSH with the personal 1Password agent (github.com only), as on the personal
 loading. After `chezmoi apply`:
 
 ```bash
-task gh    # gh auth login in the browser: github.com, github.ibm.com, ibm.ghe.com (skips hosts already signed in)
+task gh            # gh auth login in the browser: github.com, github.ibm.com, ibm.ghe.com (skips hosts already signed in)
+task gh:refresh    # sign in again to github.ibm.com and ibm.ghe.com in the browser, even if already signed in
 ```
 
 `task gh` comes from the global Taskfile (`home/Taskfile.yml.tmpl` → `~/Taskfile.yml`) and works from any folder.

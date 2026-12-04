@@ -1,0 +1,23 @@
+#!/bin/sh
+# Adds claude-rex-tab-sync (~/.local/bin, keeps Claude Code session names and Rex tab labels the same) to Claude
+# Code's SessionStart and UserPromptSubmit hooks. settings.json isn't managed by chezmoi (Claude Code and rexume
+# write to it too), so this merges the hooks in place and leaves everything else alone; safe to rerun. Only where
+# Rex is installed.
+set -eu
+command -v rex >/dev/null 2>&1 || exit 0
+export PATH="$HOME/.local/share/mise/shims:$PATH"
+
+settings="$HOME/.claude/settings.json"
+cmd='"$HOME/.local/bin/claude-rex-tab-sync"'
+mkdir -p "$HOME/.claude"
+[ -s "$settings" ] || echo '{}' >"$settings"
+
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+jq --arg cmd "$cmd" '
+  def add($event):
+    if any(.hooks[$event][]?.hooks[]?; .command == $cmd) then .
+    else .hooks[$event] += [{hooks: [{type: "command", command: $cmd, timeout: 5}]}] end;
+  add("SessionStart") | add("UserPromptSubmit")
+' "$settings" >"$tmp"
+cmp -s "$tmp" "$settings" || cat "$tmp" >"$settings"

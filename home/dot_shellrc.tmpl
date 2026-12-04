@@ -157,10 +157,10 @@ alias gc="git commit -m"
 alias gp="git push"
 alias gac="git add . && git commit -m"
 
-#task: the global tasks in ~/Taskfile.yml (gh) run from any folder, also inside a repo with its own Taskfile
+#task: the global tasks in ~/Taskfile.yml (gh, gh:refresh) run from any folder, also inside a repo with its own Taskfile
 task() {
   case "$1" in
-    gh) command task -g "$@" ;;
+    gh|gh:refresh) command task -g "$@" ;;
     *) command task "$@" ;;
   esac
 }
