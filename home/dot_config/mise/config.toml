@@ -1,3 +1,7 @@
+[settings]
+# Read .nvmrc and .node-version too, the version files most Node repos commit (mise ignores them by default).
+idiomatic_version_file_enable_tools = ["node"]
+
 [tools]
 # Core tools
 node = "24"

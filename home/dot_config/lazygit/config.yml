@@ -1,0 +1,4 @@
+# lazygit's config (Linux reads it here; on macOS, ~/Library/Application Support/lazygit/config.yml links to it).
+git:
+  # No force pushes from lazygit, even after a rejected push asks to force: do those deliberately with git.
+  disableForcePushing: true

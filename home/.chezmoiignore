@@ -2,6 +2,9 @@
 {{- if ne .ostype "linux" }}
 .config/gnome-terminal.conf
 {{- end }}
+{{- if ne .chezmoi.os "darwin" }}
+Library
+{{- end }}
 
 {{- /* The work Mac: nothing personal (secrets from the personal 1Password, the GitHub token). */}}
 {{- if get . "work" }}
