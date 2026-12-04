@@ -20,3 +20,14 @@ tasks:
             gh auth login --web --hostname "$host" --git-protocol https --skip-ssh-key
           fi
         done
+{{- if get . "work" }}
+
+  gh:refresh:
+    desc: Sign the gh CLI in again to IBM GitHub (github.ibm.com, ibm.ghe.com) in the browser, even if signed in
+    interactive: true
+    cmds:
+      - |
+        for host in github.ibm.com ibm.ghe.com; do
+          gh auth login --web --hostname "$host" --git-protocol https --skip-ssh-key
+        done
+{{- end }}
